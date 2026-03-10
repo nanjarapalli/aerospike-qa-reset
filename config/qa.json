@@ -1,0 +1,11 @@
+{
+  "AEROSPIKE_HOST": "aerospike-qa",
+  "AEROSPIKE_PORT": 3000,
+  "AEROSPIKE_NAMESPACE": "test",
+  "RESET_MODE": "json",
+  "JSON_BATCH_SIZE": 2000,
+  "JSON_CONCURRENCY": 100,
+  "SUPPORTED_NAMESPACES": ["test", "analytics", "telemetry"],
+  "PORT": 3000,
+  "LOG_LEVEL": "info"
+}

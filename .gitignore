@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Logs
+logs/
+*.log
+
+# Environment
+.env
+.env.*
+
+# State files (runtime-generated)
+state/reset-state.json
+state/reset-history.json
+
+# Snapshots and datasets (large / runtime-generated)
+backup/
+datasets/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo

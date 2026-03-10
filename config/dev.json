@@ -1,0 +1,11 @@
+{
+  "AEROSPIKE_HOST": "localhost",
+  "AEROSPIKE_PORT": 7000,
+  "AEROSPIKE_NAMESPACE": "test",
+  "RESET_MODE": "json",
+  "JSON_BATCH_SIZE": 500,
+  "JSON_CONCURRENCY": 10,
+  "SUPPORTED_NAMESPACES": ["test"],
+  "PORT": 8000,
+  "LOG_LEVEL": "debug"
+}

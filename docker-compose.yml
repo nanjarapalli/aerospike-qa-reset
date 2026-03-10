@@ -1,0 +1,71 @@
+version: '3.9'
+
+services:
+
+  # ── Aerospike database ──────────────────────────────────────────────────────
+  aerospike:
+    image: aerospike/aerospike-server:7.0.0
+    container_name: aerospike-qa
+    ports:
+      - '3000:3000'
+      - '3001:3001'
+      - '3002:3002'
+      - '3003:3003'
+    environment:
+      NAMESPACE: test
+    volumes:
+      - aerospike-data:/opt/aerospike/data
+    healthcheck:
+      test: ['CMD', 'asinfo', '-v', 'build']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - qa-net
+
+  # ── QA Reset service ────────────────────────────────────────────────────────
+  qa-reset:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: aerospike-qa-reset
+    image: aerospike-qa-reset:latest
+    ports:
+      - '3100:3000'
+    environment:
+      NODE_ENV: production
+      AEROSPIKE_HOST: aerospike
+      AEROSPIKE_PORT: 3000
+      AEROSPIKE_NAMESPACE: test
+      RESET_MODE: json
+      JSON_BATCH_SIZE: 1000
+      JSON_CONCURRENCY: 50
+      SUPPORTED_NAMESPACES: test,analytics,telemetry
+      LOG_LEVEL: info
+      # Set MOCK_AEROSPIKE=true to run without a real Aerospike instance
+      # MOCK_AEROSPIKE: "true"
+    volumes:
+      - ./datasets:/app/datasets
+      - ./backup:/app/backup
+      - ./state:/app/state
+      - ./logs:/app/logs
+    depends_on:
+      aerospike:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - qa-net
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:3000/health']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  aerospike-data:
+
+networks:
+  qa-net:
+    driver: bridge

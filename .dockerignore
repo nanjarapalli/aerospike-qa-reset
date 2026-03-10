@@ -1,0 +1,28 @@
+# Dependencies (installed inside image)
+node_modules/
+
+# Build output
+dist/
+
+# Logs
+logs/
+
+# Git
+.git/
+.gitignore
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+
+# Docs (not needed in image)
+docs/
+
+# Development config
+.env
+.env.*
+
+# Test / CI files
+*.test.ts
+*.spec.ts

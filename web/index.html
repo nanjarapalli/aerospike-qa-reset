@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aerospike QA Reset Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ── Top bar ──────────────────────────────────────────────────────────────── -->
+<header class="topbar">
+  <div>
+    <div class="topbar-logo">Aero<span>Reset</span></div>
+    <div class="topbar-sub">Aerospike QA Reset Platform</div>
+  </div>
+  <div class="topbar-spacer"></div>
+  <span class="badge badge-blue" id="stat-aerospike-badge">—</span>
+  <span class="badge" id="stat-status-badge">
+    <span class="dot"></span> Loading…
+  </span>
+</header>
+
+<!-- ── Tab nav ──────────────────────────────────────────────────────────────── -->
+<nav class="tab-nav">
+  <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+  <button class="tab-btn" data-tab="browser">Data Browser</button>
+  <button class="tab-btn" data-tab="backup">Backup</button>
+  <button class="tab-btn" data-tab="history">History</button>
+</nav>
+
+<main class="main">
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       TAB: Dashboard
+  ══════════════════════════════════════════════════════════════════════════ -->
+  <div class="tab-panel active" id="tab-dashboard">
+
+    <!-- Stat cards -->
+    <div class="grid-4" style="margin-bottom:20px">
+      <div class="card">
+        <h2>Reset Mode</h2>
+        <div class="value" id="stat-mode">—</div>
+      </div>
+      <div class="card">
+        <h2>Dataset Version</h2>
+        <div class="value" id="stat-dataset">—</div>
+      </div>
+      <div class="card">
+        <h2>Namespace</h2>
+        <div class="value" id="stat-ns">—</div>
+      </div>
+      <div class="card">
+        <h2>Last Reset</h2>
+        <div class="value" style="font-size:1rem" id="stat-last">—</div>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-wrap" style="margin-bottom:20px">
+      <div class="progress-header">
+        <div>
+          <div class="progress-label">Reset Progress</div>
+          <div style="font-size:.78rem;color:var(--text-mute);margin-top:3px">
+            Dataset: <span id="progress-dataset">—</span> &nbsp;|&nbsp;
+            Mode: <span id="progress-mode">—</span>
+          </div>
+        </div>
+        <div class="progress-pct" id="progress-pct">0%</div>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+      <div class="progress-meta">
+        <span>Records processed: <strong id="progress-records">0</strong></span>
+        <span>Total: <strong id="progress-total">—</strong></span>
+      </div>
+    </div>
+
+    <!-- Controls + Log -->
+    <div class="grid-2" style="margin-bottom:20px">
+
+      <div class="controls-card">
+        <h3>Trigger JSON Reset</h3>
+        <div class="form-row">
+          <div>
+            <label for="sel-dataset">Dataset Version</label>
+            <select id="sel-dataset">
+              <option>Loading…</option>
+            </select>
+          </div>
+          <div>
+            <label for="inp-namespace">Namespace (optional)</label>
+            <input type="text" id="inp-namespace" placeholder="default: test" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btn-reset">▶ Run Reset</button>
+          <button class="btn btn-ghost" id="btn-refresh">↺ Refresh</button>
+        </div>
+      </div>
+
+      <div class="controls-card">
+        <h3>Activity Log</h3>
+        <div class="log-console" id="log-console"></div>
+      </div>
+
+    </div>
+
+    <!-- Upload dataset -->
+    <div class="controls-card" style="margin-bottom:20px">
+      <h3>Upload Dataset</h3>
+      <p style="font-size:.8rem;color:var(--text-mute);margin-bottom:14px">
+        Upload a JSON file exported from this tool. It will appear as a new dataset version in the selector above.
+      </p>
+      <div class="upload-row">
+        <label class="file-label" for="dataset-upload-file">
+          &#128194; Choose file&hellip;
+          <input type="file" id="dataset-upload-file" accept=".json" />
+        </label>
+        <span id="dataset-upload-filename" class="upload-filename">No file chosen</span>
+        <button class="btn btn-ghost" id="btn-upload-dataset">&#8679; Upload</button>
+      </div>
+    </div>
+
+  </div><!-- /tab-dashboard -->
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       TAB: Data Browser
+  ══════════════════════════════════════════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-browser">
+
+    <div class="controls-card" style="margin-bottom:20px">
+      <div class="form-row" style="grid-template-columns:1fr 1fr 1fr auto;align-items:end;gap:12px">
+        <div>
+          <label for="browser-namespace">Namespace</label>
+          <input type="text" id="browser-namespace" placeholder="test" value="test" />
+        </div>
+        <div>
+          <label for="browser-set">Set</label>
+          <select id="browser-set">
+            <option value="">— select a set —</option>
+          </select>
+        </div>
+        <div>
+          <label for="browser-limit">Limit</label>
+          <input type="number" id="browser-limit" value="20" min="1" max="100" />
+        </div>
+        <div>
+          <button class="btn btn-primary" id="btn-browse" style="white-space:nowrap">&#128269; Browse</button>
+        </div>
+      </div>
+      <div id="browser-meta" style="font-size:.78rem;color:var(--text-mute);margin-top:10px"></div>
+    </div>
+
+    <div class="browser-wrap" id="browser-wrap" style="display:none">
+      <div style="overflow-x:auto">
+        <table id="browser-table">
+          <thead id="browser-thead"></thead>
+          <tbody id="browser-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /tab-browser -->
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       TAB: Backup
+  ══════════════════════════════════════════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-backup">
+
+    <div class="controls-card" style="margin-bottom:20px">
+      <h3>Create Snapshot</h3>
+      <div class="form-row">
+        <div>
+          <label for="backup-namespace">Namespace</label>
+          <input type="text" id="backup-namespace" placeholder="test" value="test" />
+        </div>
+        <div>
+          <label for="backup-name">Snapshot Name</label>
+          <input type="text" id="backup-name" placeholder="e.g. snapshot-v1" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-create-backup">&#128190; Create Snapshot</button>
+      </div>
+    </div>
+
+    <!-- Upload backup -->
+    <div class="controls-card" style="margin-bottom:20px">
+      <h3>Upload Snapshot</h3>
+      <p style="font-size:.8rem;color:var(--text-mute);margin-bottom:14px">
+        Upload a previously downloaded snapshot file (.json).
+      </p>
+      <div class="upload-row">
+        <label class="file-label" for="backup-upload-file">
+          &#128194; Choose file&hellip;
+          <input type="file" id="backup-upload-file" accept=".json" />
+        </label>
+        <span id="backup-upload-filename" class="upload-filename">No file chosen</span>
+        <button class="btn btn-ghost" id="btn-upload-backup">&#8679; Upload</button>
+      </div>
+    </div>
+
+    <div class="section-title">Snapshots</div>
+    <div class="history-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th style="width:240px">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="backup-list-body">
+          <tr><td colspan="2" class="empty-state">No snapshots yet</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div><!-- /tab-backup -->
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       TAB: History
+  ══════════════════════════════════════════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-history">
+
+    <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+      <button class="btn btn-danger" id="btn-clear-history" style="font-size:.82rem;padding:8px 16px">
+        &#128465; Clear History
+      </button>
+    </div>
+
+    <div class="history-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Dataset</th>
+            <th>Mode</th>
+            <th>Namespace</th>
+            <th>Records</th>
+            <th>Duration</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="history-body">
+          <tr><td colspan="7" class="empty-state">Loading history…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div><!-- /tab-history -->
+
+</main>
+
+<!-- ── Toast container ────────────────────────────────────────────────────── -->
+<div id="toast-container"></div>
+
+<!-- ── Edit record modal ──────────────────────────────────────────────────── -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Edit Record</div>
+        <div class="modal-subtitle" id="modal-subtitle"></div>
+      </div>
+      <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <table class="modal-fields" id="modal-fields">
+        <thead>
+          <tr><th>Field</th><th>Value</th><th>Type</th></tr>
+        </thead>
+        <tbody id="modal-fields-body"></tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="modal-cancel">Cancel</button>
+      <button class="btn btn-primary" id="modal-save">&#10003; Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="dashboard.js"></script>
+</body>
+</html>
